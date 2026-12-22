@@ -5,6 +5,7 @@ vcpkg_from_github(
     REF 85f2329bd0d7e1301a7b5b26af4da443fef8c05d
     SHA512 771fa868d329f514563ef247a7de5d7739b9269fff019114169b141f53e4067cd2e8fbc5792b2d9fefb01d186609cb6fd3ba5c9a293d00959762d1525582da20
     PATCHES
+        fix-libjxl-0.9-api.patch
 )
 
 vcpkg_configure_cmake(
