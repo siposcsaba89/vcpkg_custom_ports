@@ -1,0 +1,8 @@
+{
+    "name": "clspv",
+    "version-date": "2026-12-16",
+    "description": "Compiler from OpenCL C to SPIR-V for Vulkan, with spirv-val, spirv-dis and clspv-reflection. Finished programs, nothing is built.",
+    "homepage": "https://github.com/google/clspv",
+    "license": null,
+    "supports": "windows & x64 & !uwp"
+}
