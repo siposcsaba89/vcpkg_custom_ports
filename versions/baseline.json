@@ -1,7 +1,7 @@
 {
     "default": {
         "clspv": {"baseline": "2026-12-16", "port-version": 0},
-        "xmp-toolkit-sdk": {"baseline": "6.0.0", "port-version": 0},
-        "dng-sdk": {"baseline": "1.7.0", "port-version": 1}
+        "xmp-toolkit-sdk": {"baseline": "6.0.0", "port-version": 1},
+        "dng-sdk": {"baseline": "1.7.0", "port-version": 2}
     }
 }
