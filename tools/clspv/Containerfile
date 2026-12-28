@@ -1,0 +1,4 @@
+FROM docker.io/library/debian:13
+RUN apt-get update && apt-get install -y --no-install-recommends g++ cmake ninja-build git python3 zip ca-certificates
+COPY build_linux.sh /usr/local/bin/build_linux.sh
+ENTRYPOINT ["bash", "/usr/local/bin/build_linux.sh"]
