@@ -1,0 +1,59 @@
+if (TARGET jxl::jxl)
+    return()
+endif()
+
+find_package(hwy CONFIG REQUIRED)
+find_package(unofficial-brotli CONFIG REQUIRED)
+find_package(lcms2 CONFIG REQUIRED)
+
+find_path(JXL_INCLUDE_DIR jxl)
+get_filename_component(JXL_INSTALL_DIR ${JXL_INCLUDE_DIR} DIRECTORY)
+set(JXL_DEBUG_DIR ${JXL_INSTALL_DIR}/debug/lib)
+set(JXL_RELEASE_DIR ${JXL_INSTALL_DIR}/lib)
+
+find_library(JXL_RELEASE_LIBRARY jxl
+    PATHS ${JXL_RELEASE_DIR}
+    NO_DEFAULT_PATH)
+find_library(JXL_DEBUG_LIBRARY jxl
+    PATHS ${JXL_DEBUG_DIR}
+    NO_DEFAULT_PATH)
+
+message(STATUS "JXL_DEBUG_LIBRARY: ${JXL_DEBUG_LIBRARY}")
+message(STATUS "JXL_RELEASE_LIBRARY: ${JXL_RELEASE_LIBRARY}")
+
+find_library(JXL_THREADS_RELEASE_LIBRARY jxl_threads
+    PATHS ${JXL_RELEASE_DIR}
+    NO_DEFAULT_PATH)
+find_library(JXL_THREADS_DEBUG_LIBRARY jxl_threads
+    PATHS ${JXL_DEBUG_DIR}
+    NO_DEFAULT_PATH)
+
+message(STATUS "JXL_THREADS_DEBUG_LIBRARY: ${JXL_THREADS_DEBUG_LIBRARY}")
+message(STATUS "JXL_THREADS_RELEASE_LIBRARY: ${JXL_THREADS_RELEASE_LIBRARY}")
+
+add_library(jxl::jxl_threads STATIC IMPORTED)
+set_target_properties(jxl::jxl_threads PROPERTIES
+    IMPORTED_LOCATION_DEBUG ${JXL_THREADS_DEBUG_LIBRARY}
+    IMPORTED_LOCATION_RELEASE ${JXL_THREADS_RELEASE_LIBRARY}
+    INTERFACE_INCLUDE_DIRECTORIES "${JXL_INCLUDE_DIR}"
+)
+find_library(JXL_CMS_RELEASE_LIBRARY jxl_cms
+    PATHS ${JXL_RELEASE_DIR}
+    NO_DEFAULT_PATH)
+find_library(JXL_CMS_DEBUG_LIBRARY jxl_cms
+    PATHS ${JXL_DEBUG_DIR}
+    NO_DEFAULT_PATH)
+
+add_library(jxl::jxl_cms STATIC IMPORTED)
+set_target_properties(jxl::jxl_cms PROPERTIES
+    IMPORTED_LOCATION_DEBUG ${JXL_CMS_DEBUG_LIBRARY}
+    IMPORTED_LOCATION_RELEASE ${JXL_CMS_RELEASE_LIBRARY}
+    INTERFACE_LINK_LIBRARIES "lcms2::lcms2;hwy::hwy"
+)
+add_library(jxl::jxl STATIC IMPORTED)
+set_target_properties(jxl::jxl PROPERTIES
+    IMPORTED_LOCATION_DEBUG ${JXL_DEBUG_LIBRARY}
+    IMPORTED_LOCATION_RELEASE ${JXL_RELEASE_LIBRARY}
+    INTERFACE_INCLUDE_DIRECTORIES "${JXL_INCLUDE_DIR}"
+    INTERFACE_LINK_LIBRARIES "jxl::jxl_cms;unofficial::brotli::brotlidec;unofficial::brotli::brotlienc;unofficial::brotli::brotlicommon;hwy::hwy;lcms2::lcms2;jxl::jxl_threads"
+)

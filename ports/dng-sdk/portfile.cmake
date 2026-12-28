@@ -1,36 +1,39 @@
+vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 
-if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
-    set(STATIC_PATCHES link-jxl-cms.patch)
-endif()
+vcpkg_download_distfile(ARCHIVE
+    URLS "https://download.adobe.com/pub/adobe/dng/dng_sdk_1_7_1.zip"
+    FILENAME "dng_sdk_1_7_1.zip"
+    SHA512 3523db4cb6f9d05a54e4df3005f7db5994e5b8e9a6774028161a5d8b457f13c8be8bd090948122d5804cf2308ebdd50f965d81be548ec4d4c045334057a592cd
+)
+vcpkg_extract_source_archive(PACKAGE_PATH ARCHIVE "${ARCHIVE}")
+set(SOURCE_PATH "${PACKAGE_PATH}/dng_sdk")
 
-vcpkg_from_github(
-    OUT_SOURCE_PATH SOURCE_PATH
-    REPO siposcsaba89/dng_sdk
-    REF 85f2329bd0d7e1301a7b5b26af4da443fef8c05d
-    SHA512 771fa868d329f514563ef247a7de5d7739b9269fff019114169b141f53e4067cd2e8fbc5792b2d9fefb01d186609cb6fd3ba5c9a293d00959762d1525582da20
-    PATCHES
-        fix-libjxl-0.9-api.patch
-        thread-safe-on-linux.patch
-        ${STATIC_PATCHES}
+file(COPY "${CMAKE_CURRENT_LIST_DIR}/cmake/CMakeLists.txt" DESTINATION "${SOURCE_PATH}")
+file(COPY
+    "${CMAKE_CURRENT_LIST_DIR}/cmake/dng_sdk-config.cmake.in"
+    "${CMAKE_CURRENT_LIST_DIR}/cmake/jxl-import.cmake"
+    DESTINATION "${SOURCE_PATH}/cmake"
 )
 
-vcpkg_configure_cmake(
-    SOURCE_PATH ${SOURCE_PATH}
-    PREFER_NINJA
+# libjxl 0.9 has removed the parameter format of these functions
+file(READ "${SOURCE_PATH}/source/dng_jxl.cpp" text)
+string(REGEX REPLACE "(JxlDecoderGet(ColorAsEncodedProfile|ICCProfileSize|ColorAsICCProfile)[ \t\r\n]*\\(dec,)[ \t\r\n]*&format," "\\1" text "${text}")
+file(WRITE "${SOURCE_PATH}/source/dng_jxl.cpp" "${text}")
+vcpkg_replace_string("${SOURCE_PATH}/source/dng_xmp_sdk.cpp" "#define XMP_StaticBuild 1" "")
+
+vcpkg_cmake_configure(
+    SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-        -DBUILD_EXAMPLES=1
+        -DBUILD_EXAMPLES=ON
 )
+vcpkg_cmake_install()
+vcpkg_cmake_config_fixup(PACKAGE_NAME dng_sdk)
 
-vcpkg_install_cmake()
-
-vcpkg_fixup_cmake_targets(CONFIG_PATH share/dng_sdk TARGET_PATH share/dng_sdk)
-
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
-file(INSTALL ${SOURCE_PATH}/LICENSE.txt DESTINATION ${CURRENT_PACKAGES_DIR}/share/${PORT} RENAME copyright)
-
-#file(MAKE_DIRECTORY ${CURRENT_PACKAGES_DIR}/tools/dng_sdk)
-file(REMOVE_RECURSE ${CURRENT_PACKAGES_DIR}/debug/bin/)
-file(RENAME ${CURRENT_PACKAGES_DIR}/bin ${CURRENT_PACKAGES_DIR}/tools)
-
+file(REMOVE_RECURSE
+    "${CURRENT_PACKAGES_DIR}/debug/bin"
+    "${CURRENT_PACKAGES_DIR}/debug/include"
+    "${CURRENT_PACKAGES_DIR}/debug/share"
+)
+vcpkg_copy_tools(TOOL_NAMES dng_validate AUTO_CLEAN)
 vcpkg_copy_pdbs()
+vcpkg_install_copyright(FILE_LIST "${CMAKE_CURRENT_LIST_DIR}/LICENSE.txt")
