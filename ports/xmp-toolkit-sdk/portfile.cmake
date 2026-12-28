@@ -1,28 +1,30 @@
+vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
-    REPO siposcsaba89/XMP-Toolkit-SDK
-    REF 4d7d2c5ca67e828288d18774de4b901eb5e4a5d8
-    SHA512 8c654561e6b846555c518e8011cd4d879f00df620e678af6ee8a6c45d880ef31f2303fa7b5146a722b570883884530edb35d106ad42d064510721f1dbad8b5ae
-    PATCHES
+    REPO adobe/XMP-Toolkit-SDK
+    REF v2025.03
+    SHA512 b2282b53b954b3e0b173733c80f3e5580cc7ee7a0b54117516dc396d538c33837dc359385773ddd639bf70a7497e1d625de3b93b5b80ef189ff894a2dcba7763
 )
 
-vcpkg_configure_cmake(
-    SOURCE_PATH ${SOURCE_PATH}
-    PREFER_NINJA
-    OPTIONS
-)
+file(COPY "${CMAKE_CURRENT_LIST_DIR}/cmake/CMakeLists.txt" DESTINATION "${SOURCE_PATH}")
+file(COPY "${CMAKE_CURRENT_LIST_DIR}/cmake/xmp-toolkit-sdk-config.cmake.in" DESTINATION "${SOURCE_PATH}/cmake")
+configure_file("${CMAKE_CURRENT_LIST_DIR}/cmake/XMPCore.cmake" "${SOURCE_PATH}/XMPCore/CMakeLists.txt" COPYONLY)
+configure_file("${CMAKE_CURRENT_LIST_DIR}/cmake/XMPFiles.cmake" "${SOURCE_PATH}/XMPFiles/CMakeLists.txt" COPYONLY)
 
-vcpkg_install_cmake()
+file(GLOB_RECURSE sources "${SOURCE_PATH}/XMPCore/source/*" "${SOURCE_PATH}/XMPFiles/source/*" "${SOURCE_PATH}/source/*")
+foreach(source IN LISTS sources)
+    file(READ "${source}" text)
+    if(text MATCHES "third-party/(expat/lib/expat|zlib/zlib)\\.h")
+        vcpkg_replace_string("${source}" "\"third-party/expat/lib/expat.h\"" "<expat.h>" IGNORE_UNCHANGED)
+        vcpkg_replace_string("${source}" "\"third-party/zlib/zlib.h\"" "<zlib.h>" IGNORE_UNCHANGED)
+    endif()
+endforeach()
 
-vcpkg_fixup_cmake_targets()
-vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/${PORT}/xmp-toolkit-sdk-targets.cmake"
-    "include/XMP-Toolkit-SDK" "include/xmp-toolkit-sdk")
+vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
+vcpkg_cmake_install()
+vcpkg_cmake_config_fixup()
 
-file(REMOVE_RECURSE ${CURRENT_PACKAGES_DIR}/debug/include)
-
-file(INSTALL ${SOURCE_PATH}/LICENSE DESTINATION ${CURRENT_PACKAGES_DIR}/share/xmp-toolkit-sdk RENAME copyright)
-
-#file(COPY ${CMAKE_CURRENT_LIST_DIR}/usage DESTINATION ${CURRENT_PACKAGES_DIR}/share/${PORT})
-
-
+file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 vcpkg_copy_pdbs()
+vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")

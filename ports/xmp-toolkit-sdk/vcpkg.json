@@ -1,11 +1,19 @@
 {
   "name": "xmp-toolkit-sdk",
-  "version-string": "6.0.0",
-  "port-version": 1,
+  "version-string": "2025.03",
   "description": "Adobe’s Extensible Metadata Platform (XMP)",
-  "homepage": "https://www.adobe.com/products/xmp.html",
+  "homepage": "https://github.com/adobe/XMP-Toolkit-SDK",
+  "license": "BSD-3-Clause",
   "dependencies": [
     "expat",
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    },
     "zlib"
   ]
 }
