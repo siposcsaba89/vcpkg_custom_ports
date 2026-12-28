@@ -1,4 +1,8 @@
 
+if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
+    set(STATIC_PATCHES link-jxl-cms.patch)
+endif()
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO siposcsaba89/dng_sdk
@@ -6,6 +10,8 @@ vcpkg_from_github(
     SHA512 771fa868d329f514563ef247a7de5d7739b9269fff019114169b141f53e4067cd2e8fbc5792b2d9fefb01d186609cb6fd3ba5c9a293d00959762d1525582da20
     PATCHES
         fix-libjxl-0.9-api.patch
+        thread-safe-on-linux.patch
+        ${STATIC_PATCHES}
 )
 
 vcpkg_configure_cmake(
