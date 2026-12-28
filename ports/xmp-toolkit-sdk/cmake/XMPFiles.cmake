@@ -182,6 +182,7 @@ target_compile_definitions(${PROJECT_NAME}
     PRIVATE
         $<$<PLATFORM_ID:Windows>:WIN_ENV UNICODE>
         $<$<PLATFORM_ID:Linux>:UNIX_ENV>
+        $<$<PLATFORM_ID:Android>:ANDROID_ENV=1>
         NOMINMAX
     PUBLIC
         $<$<NOT:$<BOOL:${BUILD_SHARED_LIBS}>>:XMP_StaticBuild=1>

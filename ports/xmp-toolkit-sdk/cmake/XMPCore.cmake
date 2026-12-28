@@ -113,6 +113,7 @@ target_include_directories(${PROJECT_NAME}
 target_compile_definitions(${PROJECT_NAME} PRIVATE
     $<$<PLATFORM_ID:Windows>:WIN_ENV>
     $<$<PLATFORM_ID:Linux>:UNIX_ENV>
+    $<$<PLATFORM_ID:Android>:ANDROID_ENV=1>
     -DBUILDING_XMPCORE_LIB=1
     -DXMP_COMPONENT_INT_NAMESPACE=AdobeXMPCore_Int
     # generator expression to check static linking

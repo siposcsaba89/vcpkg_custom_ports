@@ -19,6 +19,10 @@ file(COPY
 file(READ "${SOURCE_PATH}/source/dng_jxl.cpp" text)
 string(REGEX REPLACE "(JxlDecoderGet(ColorAsEncodedProfile|ICCProfileSize|ColorAsICCProfile)[ \t\r\n]*\\(dec,)[ \t\r\n]*&format," "\\1" text "${text}")
 file(WRITE "${SOURCE_PATH}/source/dng_jxl.cpp" "${text}")
+# only compiled for Android, where these constructors have no parameter filename
+file(READ "${SOURCE_PATH}/source/dng_file_stream.cpp" text)
+string(REGEX REPLACE "(fdopen [^{]*{[^}]*)filename" "\\1\"file descriptor\"" text "${text}")
+file(WRITE "${SOURCE_PATH}/source/dng_file_stream.cpp" "${text}")
 vcpkg_replace_string("${SOURCE_PATH}/source/dng_xmp_sdk.cpp" "#define XMP_StaticBuild 1" "")
 
 vcpkg_cmake_configure(
