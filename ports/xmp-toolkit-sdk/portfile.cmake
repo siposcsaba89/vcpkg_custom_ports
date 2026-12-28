@@ -15,6 +15,8 @@ vcpkg_configure_cmake(
 vcpkg_install_cmake()
 
 vcpkg_fixup_cmake_targets()
+vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/${PORT}/xmp-toolkit-sdk-targets.cmake"
+    "include/XMP-Toolkit-SDK" "include/xmp-toolkit-sdk")
 
 file(REMOVE_RECURSE ${CURRENT_PACKAGES_DIR}/debug/include)
 
